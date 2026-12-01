@@ -1,7 +1,7 @@
 package com.example;
 
 /**
- * 一个简单的计算器，当前只支持加减两种运算。
+ * 一个简单的计算器，当前支持加、减、除三种运算。
  *
  * <p>这个类刻意保持极简，用于验证 agent 能否在既有代码基础上正确扩展功能。
  */
@@ -27,5 +27,20 @@ public class Calculator {
      */
     public int subtract(int a, int b) {
         return a - b;
+    }
+
+    /**
+     * 两数相除。
+     *
+     * @param a 被除数
+     * @param b 除数
+     * @return 商
+     * @throws IllegalArgumentException 当除数为 0 时
+     */
+    public int divide(int a, int b) {
+        if (b == 0) {
+            throw new IllegalArgumentException("除数不能为 0");
+        }
+        return a / b;
     }
 }
