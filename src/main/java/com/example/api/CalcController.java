@@ -34,10 +34,26 @@ public class CalcController {
         int result = switch (request.op()) {
             case "add" -> calculator.add(request.a(), request.b());
             case "subtract" -> calculator.subtract(request.a(), request.b());
+            case "multiply" -> calculator.multiply(request.a(), request.b());
+            case "divide" -> divide(request.a(), request.b());
             default -> throw new ApiException(
                     "unknown_operator", "不支持的操作: " + request.op());
         };
 
         return new CalcResponse(request.op(), result);
+    }
+
+    /**
+     * 两数相除，并把除数为 0 的业务异常转换为 {@code division_by_zero}。
+     *
+     * <p>{@link Calculator#divide(int, int)} 在除数为 0 时抛出
+     * {@link IllegalArgumentException}，若不转换会被兜底处理器当成未预期异常而返回 500。
+     */
+    private int divide(int a, int b) {
+        try {
+            return calculator.divide(a, b);
+        } catch (IllegalArgumentException e) {
+            throw new ApiException("division_by_zero", e.getMessage());
+        }
     }
 }
