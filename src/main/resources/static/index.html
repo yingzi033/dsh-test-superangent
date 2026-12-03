@@ -27,6 +27,20 @@
   #result { margin-top: 20px; font-size: 28px; font-weight: 600;
             text-align: center; min-height: 36px; word-break: break-all; }
   #result.error { font-size: 14px; font-weight: 400; color: #d93025; }
+  .history { margin-top: 20px; padding-top: 14px; border-top: 1px solid #eceef1; }
+  .history-head { display: flex; justify-content: space-between; align-items: center;
+                  font-size: 14px; color: #8a9099; }
+  .ghost-button { width: auto; margin-top: 0; padding: 2px 8px; font-size: 13px;
+                  background: transparent; color: #2f6feb; }
+  .ghost-button:hover { background: #eef3fe; }
+  .ghost-button:active { background: #dfe9fd; }
+  #history-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 176px;
+                  overflow-y: auto; }
+  #history-list li { display: flex; justify-content: space-between; gap: 8px;
+                     padding: 5px 0; font-size: 14px; color: #1f2329; }
+  #history-list li + li { border-top: 1px solid #f1f2f4; }
+  #history-list .time { color: #8a9099; font-size: 12px; flex: none; }
+  #history-list .empty { justify-content: center; color: #8a9099; }
 </style>
 </head>
 <body>
@@ -47,10 +61,71 @@
 
   <button id="go">计算</button>
   <div id="result"></div>
+
+  <section class="history">
+    <div class="history-head">
+      <span>计算历史</span>
+      <button id="clear-history" class="ghost-button" type="button">清空</button>
+    </div>
+    <ul id="history-list"></ul>
+  </section>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
+
+const OP_SYMBOLS = { add: '+', subtract: '−', multiply: '×', divide: '÷' };
+
+function formatTime(timestamp) {
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleTimeString('zh-CN', { hour12: false });
+}
+
+async function refreshHistory() {
+  const list = $('history-list');
+  try {
+    const resp = await fetch('/api/history');
+    if (!resp.ok) {
+      throw new Error('加载历史失败');
+    }
+    const records = await resp.json();
+    list.replaceChildren();
+    if (records.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.textContent = '暂无历史';
+      list.appendChild(empty);
+      return;
+    }
+    for (const record of records) {
+      const item = document.createElement('li');
+      const expression = document.createElement('span');
+      const symbol = OP_SYMBOLS[record.op] || record.op;
+      expression.textContent = `${record.a} ${symbol} ${record.b} = ${record.result}`;
+      const time = document.createElement('span');
+      time.className = 'time';
+      time.textContent = formatTime(record.timestamp);
+      item.append(expression, time);
+      list.appendChild(item);
+    }
+  } catch (e) {
+    list.replaceChildren();
+    const error = document.createElement('li');
+    error.className = 'empty';
+    error.textContent = '历史加载失败';
+    list.appendChild(error);
+  }
+}
+
+async function clearHistory() {
+  try {
+    await fetch('/api/history', { method: 'DELETE' });
+  } finally {
+    await refreshHistory();
+  }
+}
 
 async function calculate() {
   const resultEl = $('result');
@@ -74,6 +149,7 @@ async function calculate() {
       return;
     }
     resultEl.textContent = data.result;
+    await refreshHistory();
   } catch (e) {
     resultEl.classList.add('error');
     resultEl.textContent = '网络错误：' + e.message;
@@ -81,7 +157,10 @@ async function calculate() {
 }
 
 $('go').addEventListener('click', calculate);
+$('clear-history').addEventListener('click', clearHistory);
 document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+
+refreshHistory();
 </script>
 </body>
 </html>
