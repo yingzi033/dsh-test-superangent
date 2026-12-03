@@ -55,11 +55,43 @@ class CalcControllerTest {
     }
 
     @Test
+    @DisplayName("两个正数相乘应返回 12")
+    void multiplyReturnsProduct() throws Exception {
+        mockMvc.perform(post("/api/calc")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"op\":\"multiply\",\"a\":3,\"b\":4}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.op").value("multiply"))
+                .andExpect(jsonPath("$.result").value(12));
+    }
+
+    @Test
+    @DisplayName("两个正数相除应返回 3")
+    void divideReturnsQuotient() throws Exception {
+        mockMvc.perform(post("/api/calc")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"op\":\"divide\",\"a\":6,\"b\":2}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.op").value("divide"))
+                .andExpect(jsonPath("$.result").value(3));
+    }
+
+    @Test
+    @DisplayName("除数为 0 应返回 400 且错误码为 division_by_zero")
+    void divideByZeroReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/api/calc")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"op\":\"divide\",\"a\":1,\"b\":0}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("division_by_zero"));
+    }
+
+    @Test
     @DisplayName("未支持的操作应返回 400 且错误码为 unknown_operator")
     void unknownOperatorReturnsBadRequest() throws Exception {
         mockMvc.perform(post("/api/calc")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"op\":\"multiply\",\"a\":2,\"b\":3}"))
+                        .content("{\"op\":\"modulo\",\"a\":5,\"b\":3}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("unknown_operator"));
     }
