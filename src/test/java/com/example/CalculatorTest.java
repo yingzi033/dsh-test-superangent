@@ -23,6 +23,24 @@ class CalculatorTest {
     }
 
     @Test
+    @DisplayName("两个正数相乘应返回正确结果")
+    void multiplyPositiveNumbersReturnsProduct() {
+        assertEquals(12, calculator.multiply(3, 4));
+    }
+
+    @Test
+    @DisplayName("其中一个因数为 0 时乘积应为 0")
+    void multiplyByZeroReturnsZero() {
+        assertEquals(0, calculator.multiply(5, 0));
+    }
+
+    @Test
+    @DisplayName("两个负数相乘应返回正数")
+    void multiplyTwoNegativeNumbersReturnsPositiveProduct() {
+        assertEquals(12, calculator.multiply(-3, -4));
+    }
+
+    @Test
     @DisplayName("两数相除应返回正确结果")
     void divideReturnsQuotient() {
         assertEquals(3, calculator.divide(6, 2));

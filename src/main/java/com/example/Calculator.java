@@ -1,7 +1,7 @@
 package com.example;
 
 /**
- * 一个简单的计算器，当前支持加、减、除三种运算。
+ * 一个简单的计算器，当前支持加、减、乘、除四种运算。
  *
  * <p>这个类刻意保持极简，用于验证 agent 能否在既有代码基础上正确扩展功能。
  */
@@ -27,6 +27,17 @@ public class Calculator {
      */
     public int subtract(int a, int b) {
         return a - b;
+    }
+
+    /**
+     * 两数相乘。
+     *
+     * @param a 被乘数
+     * @param b 乘数
+     * @return 积
+     */
+    public int multiply(int a, int b) {
+        return a * b;
     }
 
     /**
