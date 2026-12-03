@@ -1,10 +1,14 @@
 package com.example.api;
 
+import com.example.CalcHistory;
+import com.example.CalcRecord;
 import com.example.Calculator;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
 
 /**
  * 计算接口。
@@ -17,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class CalcController {
 
     private final Calculator calculator;
+    private final CalcHistory history;
 
-    public CalcController(Calculator calculator) {
+    public CalcController(Calculator calculator, CalcHistory history) {
         this.calculator = calculator;
+        this.history = history;
     }
 
     @PostMapping("/calc")
@@ -39,6 +45,9 @@ public class CalcController {
             default -> throw new ApiException(
                     "unknown_operator", "不支持的操作: " + request.op());
         };
+
+        history.add(new CalcRecord(
+                request.op(), request.a(), request.b(), result, Instant.now()));
 
         return new CalcResponse(request.op(), result);
     }
