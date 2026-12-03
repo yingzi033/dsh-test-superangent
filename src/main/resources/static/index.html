@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计算器</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         display: flex; justify-content: center; align-items: center;
+         min-height: 100vh; margin: 0; background: #f5f6f8; color: #1f2329; }
+  .card { background: #fff; padding: 32px; border-radius: 12px;
+          box-shadow: 0 2px 12px rgba(0,0,0,.08); width: 360px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  .hint { font-size: 13px; color: #8a9099; margin: 0 0 20px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input, select { padding: 8px 10px; font-size: 16px; border: 1px solid #d0d4da;
+                  border-radius: 6px; width: 100%; background: #fff; color: inherit; }
+  input:focus, select:focus { outline: none; border-color: #2f6feb;
+                              box-shadow: 0 0 0 2px rgba(47,111,235,.15); }
+  select { width: 104px; flex: none; }
+  button { width: 100%; margin-top: 16px; padding: 10px; font-size: 16px;
+           border: none; border-radius: 6px; background: #2f6feb;
+           color: #fff; cursor: pointer; }
+  button:hover { background: #2559c4; }
+  button:active { background: #1f4aa8; }
+  #result { margin-top: 20px; font-size: 28px; font-weight: 600;
+            text-align: center; min-height: 36px; word-break: break-all; }
+  #result.error { font-size: 14px; font-weight: 400; color: #d93025; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>计算器</h1>
+  <p class="hint">当前支持加法与减法，按回车可直接计算。</p>
+
+  <div class="row">
+    <input id="a" type="number" value="0" aria-label="数值 A">
+    <select id="op" aria-label="运算">
+      <option value="add">加 +</option>
+      <option value="subtract">减 −</option>
+    </select>
+    <input id="b" type="number" value="0" aria-label="数值 B">
+  </div>
+
+  <button id="go">计算</button>
+  <div id="result"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+async function calculate() {
+  const resultEl = $('result');
+  resultEl.classList.remove('error');
+  resultEl.textContent = '…';
+
+  try {
+    const resp = await fetch('/api/calc', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        op: $('op').value,
+        a: Number($('a').value),
+        b: Number($('b').value)
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      resultEl.classList.add('error');
+      resultEl.textContent = data.message || '请求失败';
+      return;
+    }
+    resultEl.textContent = data.result;
+  } catch (e) {
+    resultEl.classList.add('error');
+    resultEl.textContent = '网络错误：' + e.message;
+  }
+}
+
+$('go').addEventListener('click', calculate);
+document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+</script>
+</body>
+</html>
